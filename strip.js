@@ -1,6 +1,6 @@
 import * as P from './protocol.js'
 
-const IDLE_MS = 90_000 // closing when unused frees the strip for the other phone, and it goes deaf on very old connections
+const IDLE_MS = 600_000 // the strip goes deaf on very old connections
 const FRAME_MS = 100
 const wait = ms => new Promise(r => setTimeout(r, ms))
 const limit = (promise, ms) => {
@@ -19,15 +19,17 @@ const store = {
  * status: starting, none (no strip chosen, or the browser forgot it), idle, connecting, connected, lost
  */
 export class Strip {
-  light = { on: false, color: P.WHITES[1][1], brightness: 0.8, speed: 5, style: 'Wave', ...store.get('light', {}), effect: null, pattern: null, sleepEndsAt: null }
+  light = { on: false, color: P.WHITES[1][1], brightness: 0.8, speed: 5, style: 'Flow', ...store.get('light', {}), effect: null, pattern: null, sleepEndsAt: null }
   favourites = store.get('favourites', [])
   status = 'starting'
   onchange = () => {}
+  onshine = () => {} // called with [r, g, b] each time the strip is given a colour, null when it plays its own pattern
   #device = null; #port = null; #opening = null
   #want = null; #pumping = false; #sent = null
   #player = 0; #sleeper = 0; #idle = 0; #dim = 1
 
   constructor() {
+    if (!P.STYLES.includes(this.light.style)) this.light.style = P.STYLES[0]
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.#rest(); else { this.connect(); this.#stayAwake() }
     })
@@ -128,7 +130,7 @@ export class Strip {
   }
   #restartIdle() { clearTimeout(this.#idle); this.#idle = setTimeout(() => this.#close(), IDLE_MS) }
 
-  /** Out of sight with nothing playing: let the other phone have the strip. */
+  /** Out of sight with nothing playing: let go, so other apps can use the strip. */
   #rest() { if (document.hidden && !this.busy && !this.#pumping) this.#close() }
 
   async #write(bytes) {
@@ -168,6 +170,7 @@ export class Strip {
           await this.#write(kind === 'solid' ? P.color(args[0]) : P.pattern(...args))
         }
         this.#sent = key
+        this.onshine(kind === 'solid' ? args[0] : kind === 'off' ? P.BLACK : null)
         await wait(FRAME_MS)
         return
       } catch (e) {

@@ -1,5 +1,4 @@
-// The strip's commands, and the colours and effects. The Android app's Protocol.kt and Colors.kt do the same sums:
-// change both together. Colours are [r, g, b], 0-255.
+// The strip's commands, and the colours and modes. Colours are [r, g, b], 0-255.
 
 export const SERVICE = '0000eea0-0000-1000-8000-00805f9b34fb'
 export const WRITE = '0000ee01-0000-1000-8000-00805f9b34fb'
@@ -50,12 +49,12 @@ export const WHITES = [
   ['Neutral', [255, 225, 185]], ['Daylight', [255, 255, 255]],
 ]
 
-/** Ways of going through a mode's colours. The whole strip shows one colour at a time, so a wave swells in time, not along it. */
-export const STYLES = ['Wave', 'Flow', 'Jump']
+/** Ways of going through a mode's colours. The strip can only show one colour all the way along at any moment. */
+export const STYLES = ['Flow', 'Pulse', 'Jump']
 const swell = f => Math.sin(Math.PI * f) ** 2
 const through = (palette, t, style) => {
-  const p = mod(t / { Wave: 4, Flow: 5, Jump: 2 }[style], palette.length), i = Math.min(palette.length - 1, Math.floor(p)), f = p - i
-  if (style === 'Wave') return [palette[i], 0.25 + 0.75 * swell(f)]
+  const p = mod(t / { Flow: 3, Pulse: 3, Jump: 2 }[style], palette.length), i = Math.min(palette.length - 1, Math.floor(p)), f = p - i
+  if (style === 'Pulse') return [palette[i], 0.12 + 0.88 * swell(f)]
   return [mix(palette[i], palette[(i + 1) % palette.length], style === 'Flow' ? f : Math.max(0, (f - 0.9) / 0.1)), 1]
 }
 const beat = (f, at) => Math.max(0, 1 - Math.abs(f - at) / 0.09)
@@ -63,12 +62,14 @@ const beat = (f, at) => Math.max(0, 1 - Math.abs(f - at) / 0.09)
 /** colours: gone through in the chosen style, or only a preview when the mode has its own at(). own: uses the chosen colour. */
 export const EFFECTS = {
   Rainbow: { colours: [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]] },
-  Ocean: { colours: [[0, 40, 255], [0, 160, 200], [0, 255, 140], [0, 90, 255]] },
-  Sunset: { colours: [[255, 60, 0], [255, 120, 20], [255, 20, 60], [160, 0, 120]] },
-  Aurora: { colours: [[0, 255, 90], [0, 200, 180], [90, 40, 255], [200, 0, 180]] },
+  Ocean: { colours: [[0, 0, 255], [0, 200, 255], [0, 255, 120], [70, 0, 255]] },
+  Sunset: { colours: [[255, 40, 0], [255, 170, 0], [255, 0, 90], [120, 0, 200]] },
+  Aurora: { colours: [[0, 255, 70], [0, 180, 255], [110, 0, 255], [255, 0, 170]] },
   Neon: { colours: [[255, 0, 140], [0, 220, 255], [140, 0, 255]] },
-  Lava: { colours: [[255, 0, 0], [255, 70, 0], [180, 0, 0], [255, 120, 0]] },
-  Forest: { colours: [[20, 255, 0], [120, 200, 0], [0, 200, 60], [200, 160, 0]] },
+  Lava: { colours: [[255, 0, 0], [255, 110, 0], [130, 0, 0], [255, 190, 0]] },
+  Forest: { colours: [[0, 255, 0], [190, 255, 0], [0, 140, 40], [255, 170, 0]] },
+  'Fire and ice': { colours: [[255, 50, 0], [0, 90, 255]] },
+  Candy: { colours: [[255, 0, 130], [120, 230, 255], [255, 210, 60], [170, 80, 255]] },
   Christmas: { colours: [[255, 0, 0], [0, 255, 0], [255, 150, 60]] },
   Party: { colours: [[255, 0, 0], [0, 0, 255], [255, 200, 0], [255, 0, 200], [0, 255, 60], [0, 220, 255]] },
   'My colours': { colours: null },

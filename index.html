@@ -24,24 +24,34 @@
     <button id="status"><strong>LED Strip</strong><span id="state" aria-live="polite"></span></button>
     <button id="power" role="switch" aria-label="Power"></button>
   </header>
-  <div id="wheel" role="slider" tabindex="0" aria-label="Colour wheel" aria-valuemin="0" aria-valuemax="359"><i id="dot"></i></div>
+  <div id="lamp" aria-hidden="true"></div>
   <h2><label for="brightness">Brightness</label><span id="percent"></span></h2>
   <input type="range" id="brightness" min="5" max="100">
-  <h2>Modes</h2>
-  <div id="styles" class="wrap"></div>
-  <h2><label for="speed">Speed</label><span id="fast"></span></h2>
-  <input type="range" id="speed" min="1" max="10">
-  <div id="effects"></div>
-  <h2>White</h2>
-  <div id="whites"></div>
-  <h2>Favourites<span id="hold">Hold to remove</span></h2>
-  <div id="favourites" class="wrap"><button id="add" aria-label="Save this colour">+</button></div>
-  <p class="note tight">Two or more favourites make up the My colours mode.</p>
-  <h2>The strip's own patterns</h2>
-  <div id="patterns"></div>
+  <nav id="tabs"><button data-tab="modes">Modes</button><button data-tab="colour">Colour</button><button data-tab="patterns">Built-in</button></nav>
+  <div id="pace">
+    <h2><label for="speed">Speed</label><span id="fast"></span></h2>
+    <input type="range" id="speed" min="1" max="10">
+  </div>
+  <section data-pane="modes">
+    <div id="styles"></div>
+    <div id="effects"></div>
+    <p class="note" id="few">Save two or more favourites under Colour to use My colours.</p>
+    <p class="note">Modes play only while this page is open and on screen.</p>
+  </section>
+  <section data-pane="colour">
+    <div id="wheel" role="slider" tabindex="0" aria-label="Colour wheel" aria-valuemin="0" aria-valuemax="359"><i id="dot"></i></div>
+    <h2>White</h2>
+    <div id="whites"></div>
+    <h2>Favourites<span id="hold">Hold to remove</span></h2>
+    <div id="favourites" class="wrap"><button id="add" aria-label="Save this colour">+</button></div>
+  </section>
+  <section data-pane="patterns">
+    <div id="patterns"></div>
+    <p class="note">These are stored in the strip itself. Brightness doesn't change them.</p>
+  </section>
   <h2>Fade out and turn off<span id="left"></span></h2>
   <div id="timer" class="wrap"></div>
-  <p class="note">Modes and the timer run only while this page stays open and on screen. The strip's own patterns carry on without it.</p>
+  <p class="note">The timer needs this page to stay open too.</p>
   <button id="other">Use a different strip</button>
 </main>
 <noscript>This page needs JavaScript.</noscript>

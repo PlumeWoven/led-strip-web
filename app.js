@@ -37,13 +37,28 @@ for (const m of [10, 20, 30, 60]) make($('timer'), 'pill', `${m} min`, () => str
 const cancel = make($('timer'), 'pill', 'Cancel', () => strip.sleep(null))
 press(cancel, true)
 
+// ---- tabs, and the light as it is right now
+const tabs = [...document.querySelectorAll('#tabs button')]
+function open(name) {
+  for (const b of tabs) press(b, b.dataset.tab === name)
+  for (const p of document.querySelectorAll('[data-pane]')) p.hidden = p.dataset.pane !== name
+  $('pace').hidden = name === 'colour'
+}
+for (const b of tabs) b.onclick = () => open(b.dataset.tab)
+open('modes')
+strip.onshine = c => {
+  const top = c ? Math.max(...c) : 0, shine = c && css(c.map(v => top ? Math.round(v / top * 255 * Math.sqrt(top / 255)) : 0))
+  $('lamp').className = c ? '' : 'pattern'
+  $('lamp').style.setProperty('--shine', shine ?? '#0000')
+}
+
 // ---- taps and drags
 async function choose() {
   $('problem').textContent = ''
   try { await strip.choose() } catch (e) {
     // Bluefy says just "2" when the list is closed
     const closed = /^2$|cancel|chosen|NotFound/i.test(`${e?.name === 'Error' ? '' : e?.name ?? ''}${e?.message ?? e}`)
-    $('problem').textContent = closed ? 'No strip was chosen. If it isn\'t in the list, turn on Bluetooth and close the LED app on the other phone.' : `That didn't work: ${e?.message ?? e}`
+    $('problem').textContent = closed ? 'No strip was chosen. If it isn\'t in the list, turn on Bluetooth and close MohuanLED everywhere.' : `That didn't work: ${e?.message ?? e}`
   }
 }
 $('choose').onclick = $('other').onclick = choose
@@ -84,7 +99,7 @@ function favourites() {
 // ---- the screen
 const STATE = {
   idle: 'Connects at your next change', connecting: 'Connecting…', connected: 'Connected',
-  lost: "Can't reach the strip. Close the LED app on the other phone, check Bluetooth, then tap to retry",
+  lost: "Can't reach the strip. Close MohuanLED, check Bluetooth, then tap to retry",
 }
 function show() {
   const l = strip.light, bluetooth = !!navigator.bluetooth, intro = !bluetooth || strip.status === 'none'
@@ -93,8 +108,8 @@ function show() {
   if (intro) {
     $('why').textContent = !bluetooth
       ? "This browser doesn't give web pages Bluetooth, so it can't reach the strip.\n\nOn iPhone, open this page in Bluefy, a free browser that does."
-      : strip.known ? 'The browser needs you to pick the strip again. Close the LED app on the other phone first: the strip takes one connection at a time.'
-        : 'Close the LED app on the other phone first: the strip takes one connection at a time. Then pick BJ_LED from the list.'
+      : strip.known ? 'The browser needs you to pick the strip again. Close MohuanLED first: the strip takes one connection at a time.'
+        : 'Close MohuanLED first: the strip takes one connection at a time. Then pick BJ_LED from the list.'
     $('choose').hidden = !bluetooth; $('bluefy').hidden = bluetooth
     return
   }
@@ -116,7 +131,7 @@ function show() {
     press(b, l.effect === name)
     const colours = EFFECTS[name].own ? [[0, 0, 0], l.color, [0, 0, 0]] : EFFECTS[name].colours ?? strip.favourites
     bar.style.background = colours.length > 1 ? `linear-gradient(90deg, ${colours.map(css)})` : ''
-    if (name === 'My colours') b.disabled = colours.length < 2 && l.effect !== name
+    if (name === 'My colours') { b.disabled = colours.length < 2 && l.effect !== name; $('few').hidden = colours.length > 1 }
   }
   for (const [b, name] of styles) { press(b, l.style === name); b.disabled = !!EFFECTS[l.effect]?.at }
   patterns.forEach((b, i) => press(b, l.pattern === i))
