@@ -1,5 +1,5 @@
-import { EFFECTS, PATTERNS, STYLES, WHITES, hsv, place, same } from './protocol.js'
-import { Strip } from './strip.js'
+import { EFFECTS, PATTERNS, STYLES, WHITES, hsv, place, same } from './protocol.js?v=3'
+import { Strip } from './strip.js?v=3'
 
 const $ = id => document.getElementById(id)
 const strip = new Strip()
@@ -61,7 +61,7 @@ async function choose() {
     $('problem').textContent = closed ? 'No strip was chosen. If it isn\'t in the list, turn on Bluetooth and close MohuanLED everywhere.' : `That didn't work: ${e?.message ?? e}`
   }
 }
-$('choose').onclick = $('other').onclick = choose
+$('choose').onclick = $('other').onclick = $('again').onclick = choose
 $('status').onclick = () => strip.connect()
 $('power').onclick = () => strip.power(!strip.light.on)
 $('brightness').oninput = e => strip.brightness(e.target.value / 100)
@@ -99,7 +99,7 @@ function favourites() {
 // ---- the screen
 const STATE = {
   idle: 'Connects at your next change', connecting: 'Connecting…', connected: 'Connected',
-  lost: "Can't reach the strip. Close MohuanLED, check Bluetooth, then tap to retry",
+  lost: "Can't reach the strip. Tap here to retry",
 }
 function show() {
   const l = strip.light, bluetooth = !!navigator.bluetooth, intro = !bluetooth || strip.status === 'none'
@@ -114,6 +114,9 @@ function show() {
     return
   }
   $('state').textContent = STATE[strip.status]
+  $('help').hidden = strip.status !== 'lost'
+  $('lamp').style.opacity = strip.status === 'lost' ? .15 : 1
+  $('reason').textContent = `Close MohuanLED and any other tab with this page. The browser said: ${strip.reason}`
   $('power').setAttribute('aria-checked', l.on)
   const [h, s] = place(l.color), a = h * Math.PI / 180
   $('dot').style.left = 50 + 50 * s * Math.cos(a) + '%'

@@ -1,4 +1,4 @@
-import * as P from './protocol.js'
+import * as P from './protocol.js?v=3' // the number makes browsers fetch new copies: raise it everywhere at each release
 
 const IDLE_MS = 600_000 // the strip goes deaf on very old connections
 const FRAME_MS = 100
@@ -22,6 +22,7 @@ export class Strip {
   light = { on: false, color: P.WHITES[1][1], brightness: 0.8, speed: 5, style: 'Flow', ...store.get('light', {}), effect: null, pattern: null, sleepEndsAt: null }
   favourites = store.get('favourites', [])
   status = 'starting'
+  reason = '' // why the last connection failed
   onchange = () => {}
   onshine = () => {} // called with [r, g, b] each time the strip is given a colour, null when it plays its own pattern
   #device = null; #port = null; #opening = null
@@ -68,7 +69,8 @@ export class Strip {
   async choose() {
     // the strip announces its name but not the service it's controlled through
     const device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: P.NAME }], optionalServices: [P.SERVICE] })
-    if (device !== this.#device) {
+    if (device === this.#device) this.#close()
+    else {
       this.#stop(); this.#cancelSleep(); this.#want = null
       this.#close()
       this.#take(device)
@@ -112,6 +114,7 @@ export class Strip {
         return true
       } catch (e) {
         console.warn('connect', attempt, e)
+        this.reason = String(e?.message ?? e)
         try { device.gatt.disconnect() } catch {}
         if (device !== this.#device) break
         await wait(400)
@@ -175,6 +178,7 @@ export class Strip {
         return
       } catch (e) {
         console.warn('write', e)
+        this.reason = String(e?.message ?? e)
         this.#close()
       }
     }

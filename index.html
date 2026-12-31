@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>LED Strip</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath fill='%23fff' d='M4 10h16v4H4zM7 5h1v3H7zM11.500 5h1v3h-1zM16 5h1v3h-1zM7 16h1v3H7zM11.500 16h1v3h-1zM16 16h1v3h-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="intro" hidden>
@@ -24,6 +24,10 @@
     <button id="status"><strong>LED Strip</strong><span id="state" aria-live="polite"></span></button>
     <button id="power" role="switch" aria-label="Power"></button>
   </header>
+  <div id="help" hidden>
+    <button id="again" class="solid">Choose the strip again</button>
+    <p id="reason" class="note"></p>
+  </div>
   <div id="lamp" aria-hidden="true"></div>
   <h2><label for="brightness">Brightness</label><span id="percent"></span></h2>
   <input type="range" id="brightness" min="5" max="100">
@@ -53,8 +57,9 @@
   <div id="timer" class="wrap"></div>
   <p class="note">The timer needs this page to stay open too.</p>
   <button id="other">Use a different strip</button>
+  <p class="note">Version 3</p>
 </main>
 <noscript>This page needs JavaScript.</noscript>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

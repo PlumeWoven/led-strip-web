@@ -45,6 +45,7 @@ h2 span { color: var(--muted); font-size: 14px; font-weight: 400 }
 .mode:disabled { opacity: .4 }
 .pill:disabled { opacity: .4 }
 #patterns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px }
+#help { margin-top: 12px }
 #lamp { height: 56px; margin: 18px 0 0; border-radius: 28px; background: var(--shine, #0000); box-shadow: inset 0 0 0 1px #333, 0 0 44px var(--shine, #0000); transition: background .1s linear, box-shadow .1s linear }
 #lamp.pattern { background: repeating-linear-gradient(90deg, #333 0 8px, #1c1c1c 8px 16px) }
 #tabs, #styles { display: grid; grid-template-columns: repeat(3, 1fr) }

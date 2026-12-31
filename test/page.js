@@ -161,8 +161,11 @@ try {
     await until('more colours', 'window.sent.length > 4'); assert.match(await log(), /^6996060101/); await tap('#effects button|Ocean')
   })
   await step("can't reach, then a tap to retry", async () => {
-    await run('window.reach = false; window.strip.gatt.disconnect()'); await tap('#power'); await state("Can't reach the strip. Close MohuanLED"); await shot('6-lost')
-    await run('window.reach = true'); await tap('#status'); await state('Connected')
+    await run('window.reach = false; window.strip.gatt.disconnect()'); await tap('#power'); await state("Can't reach the strip"); await shot('6-lost')
+    assert.ok(await run(`document.getElementById('reason').textContent.endsWith('unreachable')`))
+    await run('window.reach = true'); await tap('#status'); await state('Connected'); assert.ok(await run(`document.getElementById('help').hidden`))
+    await run('window.reach = false; window.strip.gatt.disconnect()'); await tap('#power'); await state("Can't reach the strip")
+    await run('window.reach = true'); await tap('#again'); await state('Connected'); await tap('#power'); await tap('#power')
   })
   await step('lets go when idle, and when out of sight with nothing playing', async () => {
     await run('window.hurry = true'); await tap('#whites button|Warm'); await state('Connects at your next change'); await run('window.hurry = false')
