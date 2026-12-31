@@ -1,0 +1,1 @@
+{"type":"module","private":true,"scripts":{"test":"node --test test/protocol.test.js","test:page":"node test/page.js"}}

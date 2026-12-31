@@ -1,0 +1,120 @@
+import { EFFECTS, PATTERNS, WHITES, hsv, place, same } from './protocol.js'
+import { Strip } from './strip.js'
+
+const $ = id => document.getElementById(id)
+const strip = new Strip()
+const css = c => `rgb(${c})`
+const make = (into, className, text, tap) => {
+  const b = document.createElement('button')
+  b.className = className; b.textContent = text; b.onclick = tap
+  into.append(b)
+  return b
+}
+const press = (b, yes) => b.setAttribute('aria-pressed', yes)
+const range = (input, value) => {
+  input.value = value
+  input.style.setProperty('--at', (value - input.min) / (input.max - input.min) * 100 + '%')
+}
+
+// ---- parts that never change
+const whites = WHITES.map(([name, c]) => {
+  const b = make($('whites'), '', name, () => strip.color(c)), dot = document.createElement('span')
+  dot.className = 'swatch'; dot.style.background = css(c); b.prepend(dot)
+  return [b, c]
+})
+const effects = Object.keys(EFFECTS).map(name => [make($('effects'), 'pill', name, () => strip.effect(strip.light.effect === name ? null : name)), name])
+const patterns = Array.from({ length: PATTERNS }, (_, i) => {
+  const b = make($('patterns'), 'pill', i + 1, () => strip.pattern(strip.light.pattern === i ? null : i))
+  b.ariaLabel = `Pattern ${i + 1}`
+  return b
+})
+for (const m of [10, 20, 30, 60]) make($('timer'), 'pill', `${m} min`, () => strip.sleep(m))
+const cancel = make($('timer'), 'pill', 'Cancel', () => strip.sleep(null))
+press(cancel, true)
+
+// ---- taps and drags
+async function choose() {
+  $('problem').textContent = ''
+  try { await strip.choose() } catch (e) {
+    // Bluefy says just "2" when the list is closed
+    const closed = /^2$|cancel|chosen|NotFound/i.test(`${e?.name === 'Error' ? '' : e?.name ?? ''}${e?.message ?? e}`)
+    $('problem').textContent = closed ? 'No strip was chosen. If it isn\'t in the list, turn on Bluetooth and close the LED app on the other phone.' : `That didn't work: ${e?.message ?? e}`
+  }
+}
+$('choose').onclick = $('other').onclick = choose
+$('status').onclick = () => strip.connect()
+$('power').onclick = () => strip.power(!strip.light.on)
+$('brightness').oninput = e => strip.brightness(e.target.value / 100)
+$('speed').oninput = e => strip.speed(+e.target.value)
+$('add').onclick = () => strip.favour(strip.light.color)
+
+const wheel = $('wheel')
+const pick = e => {
+  const box = wheel.getBoundingClientRect(), r = box.width / 2, x = e.clientX - box.left - r, y = e.clientY - box.top - r
+  strip.color(hsv((Math.atan2(y, x) * 180 / Math.PI + 360) % 360, Math.min(1, Math.hypot(x, y) / r)))
+}
+wheel.onpointerdown = e => { if (e.isPrimary) { wheel.setPointerCapture(e.pointerId); pick(e) } }
+wheel.onpointermove = e => { if (wheel.hasPointerCapture(e.pointerId)) pick(e) }
+wheel.onkeydown = e => {
+  const [h, s] = place(strip.light.color), turn = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]
+  if (turn) { e.preventDefault(); strip.color(hsv((h + turn + 360) % 360, s || 1)) }
+}
+addEventListener('contextmenu', e => { if (e.target.closest('#favourites')) e.preventDefault() })
+
+let shown = null
+function favourites() {
+  if (shown === strip.favourites) return
+  shown = strip.favourites
+  for (const b of $('favourites').querySelectorAll('.swatch')) b.remove()
+  for (const c of shown) {
+    let timer, held = false
+    const b = make($('favourites'), 'swatch', '', () => { if (!held) strip.color(c) })
+    b.style.background = css(c); b.ariaLabel = 'Favourite'; b.color = c
+    b.onpointerdown = () => { held = false; timer = setTimeout(() => { held = true; strip.unfavour(c) }, 550) }
+    b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(timer)
+    b.onkeydown = e => { if (e.key === 'Delete' || e.key === 'Backspace') strip.unfavour(c) }
+  }
+}
+
+// ---- the screen
+const STATE = {
+  idle: 'Connects at your next change', connecting: 'Connecting…', connected: 'Connected',
+  lost: "Can't reach the strip. Close the LED app on the other phone, check Bluetooth, then tap to retry",
+}
+function show() {
+  const l = strip.light, bluetooth = !!navigator.bluetooth, intro = !bluetooth || strip.status === 'none'
+  $('intro').hidden = !intro
+  $('controls').hidden = intro || strip.status === 'starting'
+  if (intro) {
+    $('why').textContent = !bluetooth
+      ? "This browser doesn't give web pages Bluetooth, so it can't reach the strip.\n\nOn iPhone, open this page in Bluefy, a free browser that does."
+      : strip.known ? 'The browser needs you to pick the strip again. Close the LED app on the other phone first: the strip takes one connection at a time.'
+        : 'Close the LED app on the other phone first: the strip takes one connection at a time. Then pick BJ_LED from the list.'
+    $('choose').hidden = !bluetooth; $('bluefy').hidden = bluetooth
+    return
+  }
+  $('state').textContent = STATE[strip.status]
+  $('power').setAttribute('aria-checked', l.on)
+  const [h, s] = place(l.color), a = h * Math.PI / 180
+  $('dot').style.left = 50 + 50 * s * Math.cos(a) + '%'
+  $('dot').style.top = 50 + 50 * s * Math.sin(a) + '%'
+  $('dot').style.background = css(l.color)
+  wheel.setAttribute('aria-valuenow', Math.round(h) % 360)
+  range($('brightness'), Math.round(l.brightness * 100))
+  $('brightness').disabled = l.pattern !== null
+  $('percent').textContent = `${Math.round(l.brightness * 100)}%`
+  for (const [b, c] of whites) press(b, same(c, l.color))
+  favourites()
+  for (const b of $('favourites').querySelectorAll('.swatch')) press(b, same(b.color, l.color))
+  $('hold').hidden = !strip.favourites.length
+  for (const [b, name] of effects) press(b, l.effect === name)
+  patterns.forEach((b, i) => press(b, l.pattern === i))
+  $('pace').hidden = !l.effect && l.pattern === null
+  range($('speed'), l.speed); $('fast').textContent = l.speed
+  cancel.hidden = !l.sleepEndsAt
+  $('left').textContent = l.sleepEndsAt ? `Off in ${Math.max(1, Math.ceil((l.sleepEndsAt - Date.now()) / 60_000))} min` : ''
+}
+strip.onchange = show
+setInterval(() => { if (strip.light.sleepEndsAt) show() }, 5000)
+show()
+if (navigator.bluetooth) strip.recall()

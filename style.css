@@ -1,0 +1,52 @@
+:root { --panel: #161616; --muted: #9a9a9a; color-scheme: dark }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+html { background: #000; -webkit-text-size-adjust: 100% }
+body { margin: 0; color: #fff; font: 16px/1.35 system-ui, -apple-system, sans-serif; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+main { max-width: 460px; margin: auto; padding: calc(16px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)) }
+button, a.solid { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px }
+
+#intro { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start }
+#intro h1 { font-size: 32px; font-weight: 600; margin: 0 }
+#intro p { color: var(--muted); margin: 16px 0; white-space: pre-line }
+#intro #problem { color: #fff }
+.solid { background: #fff !important; color: #000 !important; border-radius: 24px; padding: 12px 22px !important; font-weight: 500 !important; text-decoration: none }
+
+header { display: flex; align-items: center; gap: 16px; min-height: 62px }
+#status { flex: 1; text-align: left }
+#status strong { display: block; font-size: 28px; font-weight: 600 }
+#status span { display: block; min-height: 19px; color: var(--muted); font-size: 14px }
+#power { flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; background: #2b2b2b; box-shadow: inset 0 0 0 2px #7a7a7a; transition: background .15s }
+#power::after { content: ''; position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #9a9a9a; transition: transform .15s, background .15s }
+#power[aria-checked=true] { background: #fff; box-shadow: none }
+#power[aria-checked=true]::after { transform: translateX(20px) scale(1.5); background: #000 }
+
+#wheel { position: relative; width: 82%; aspect-ratio: 1; margin: 24px auto 0; border-radius: 50%; touch-action: none;
+  background: radial-gradient(closest-side, #fff, #fff0), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00) }
+#dot { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 3px #0006; pointer-events: none }
+
+h2 { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 10px; font-size: 16px; font-weight: 500 }
+h2 span { color: var(--muted); font-size: 14px; font-weight: 400 }
+.wrap { display: flex; flex-wrap: wrap; gap: 8px }
+#favourites { gap: 12px }
+#whites { display: flex; justify-content: space-between }
+#whites button { width: 58px; font-size: 12px; color: var(--muted) }
+#whites .swatch { display: block; margin: 0 auto 6px }
+.swatch { width: 48px; height: 48px; border-radius: 50%; border: 2px solid transparent; padding: 6px; background-clip: content-box !important }
+[aria-pressed=true].swatch, [aria-pressed=true] > .swatch { border-color: #fff }
+#add { width: 48px; height: 48px; border-radius: 50%; background: var(--panel); font-size: 22px }
+.pill { min-width: 48px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--panel); white-space: nowrap; flex: none }
+.pill[aria-pressed=true] { background: #fff; color: #000 }
+#patterns { display: flex; gap: 8px; overflow-x: auto; margin: 0 -22px; padding: 4px 22px; scrollbar-width: none }
+#patterns::-webkit-scrollbar { display: none }
+
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; touch-action: pan-y }
+input[type=range]::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(90deg, #fff var(--at, 50%), #333 0) }
+input[type=range]::-moz-range-track { height: 16px; border-radius: 8px; background: linear-gradient(90deg, #fff var(--at, 50%), #333 0) }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 44px; margin-top: -14px; border-radius: 8px; background: #fff; border: 6px solid #000; border-width: 0 6px }
+input[type=range]::-moz-range-thumb { width: 4px; height: 44px; border-radius: 0; background: #fff; border: 6px solid #000; border-width: 0 6px }
+input:disabled { opacity: .35 }
+.note { margin: 24px 0 0; color: var(--muted); font-size: 14px }
+#other { min-height: 44px; margin-top: 12px; color: var(--muted); font-size: 14px }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

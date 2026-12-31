@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';img-src 'self' data:;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000">
+<meta name="color-scheme" content="dark">
+<title>LED Strip</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath fill='%23fff' d='M4 10h16v4H4zM7 5h1v3H7zM11.500 5h1v3h-1zM16 5h1v3h-1zM7 16h1v3H7zM11.500 16h1v3h-1zM16 16h1v3h-1z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="intro" hidden>
+  <h1>LED Strip</h1>
+  <p id="why"></p>
+  <button id="choose" class="solid">Choose your strip</button>
+  <a id="bluefy" class="solid" href="https://apps.apple.com/app/id1492822055">Get Bluefy</a>
+  <p id="problem" role="alert"></p>
+</main>
+<main id="controls" hidden>
+  <header>
+    <button id="status"><strong>LED Strip</strong><span id="state" aria-live="polite"></span></button>
+    <button id="power" role="switch" aria-label="Power"></button>
+  </header>
+  <div id="wheel" role="slider" tabindex="0" aria-label="Colour wheel" aria-valuemin="0" aria-valuemax="359"><i id="dot"></i></div>
+  <h2><label for="brightness">Brightness</label><span id="percent"></span></h2>
+  <input type="range" id="brightness" min="5" max="100">
+  <h2>White</h2>
+  <div id="whites"></div>
+  <h2>Favourites<span id="hold">Hold to remove</span></h2>
+  <div id="favourites" class="wrap"><button id="add" aria-label="Save this colour">+</button></div>
+  <h2>Effects</h2>
+  <div id="effects" class="wrap"></div>
+  <h2>The strip's own patterns</h2>
+  <div id="patterns"></div>
+  <div id="pace" hidden>
+    <h2><label for="speed">Speed</label><span id="fast"></span></h2>
+    <input type="range" id="speed" min="1" max="10">
+  </div>
+  <h2>Fade out and turn off<span id="left"></span></h2>
+  <div id="timer" class="wrap"></div>
+  <p class="note">Effects and the timer run only while this page stays open and on screen. The strip's own patterns carry on without it.</p>
+  <button id="other">Use a different strip</button>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
