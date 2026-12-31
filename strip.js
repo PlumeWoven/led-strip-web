@@ -19,7 +19,7 @@ const store = {
  * status: starting, none (no strip chosen, or the browser forgot it), idle, connecting, connected, lost
  */
 export class Strip {
-  light = { on: false, color: P.WHITES[1][1], brightness: 0.8, speed: 5, ...store.get('light', {}), effect: null, pattern: null, sleepEndsAt: null }
+  light = { on: false, color: P.WHITES[1][1], brightness: 0.8, speed: 5, style: 'Wave', ...store.get('light', {}), effect: null, pattern: null, sleepEndsAt: null }
   favourites = store.get('favourites', [])
   status = 'starting'
   onchange = () => {}
@@ -41,8 +41,8 @@ export class Strip {
   #tell(status) { if (status) this.status = status; this.onchange() }
   #set(change) {
     Object.assign(this.light, change)
-    const { on, color, brightness, speed } = this.light
-    store.set('light', { on, color, brightness, speed })
+    const { on, color, brightness, speed, style } = this.light
+    store.set('light', { on, color, brightness, speed, style })
     this.#stayAwake()
     this.#tell()
   }
@@ -192,7 +192,7 @@ export class Strip {
     if (this.#player) return
     let t = 0
     const step = () => {
-      const l = this.light, [c, level] = P.EFFECTS[l.effect](t, l.color)
+      const l = this.light, [c, level] = P.play(l.effect, t, l.color, l.style, this.favourites)
       this.#order('solid', P.dimmed(c, level * l.brightness * this.#dim))
       t += FRAME_MS / 1000 * P.pace(l.speed)
     }
@@ -204,9 +204,10 @@ export class Strip {
   // ---- what the screen asks for
 
   power(on) { if (!on) this.#cancelSleep(); this.#set({ on }); this.#show() }
-  color(color) { this.#set({ on: true, color, pattern: null, effect: this.light.effect === 'Breathe' ? 'Breathe' : null }); this.#show() }
+  color(color) { this.#set({ on: true, color, pattern: null, effect: P.EFFECTS[this.light.effect]?.own ? this.light.effect : null }); this.#show() }
   brightness(brightness) { this.#set({ on: true, brightness }); this.#show() }
   speed(speed) { this.#set({ speed }); if (this.light.on) this.#show() }
+  style(style) { this.#set({ style }) }
   effect(effect) { this.#set({ on: true, effect, pattern: null }); this.#show() }
   pattern(pattern) { this.#set({ on: true, pattern, effect: null }); this.#show() }
 

@@ -38,6 +38,12 @@ h2 span { color: var(--muted); font-size: 14px; font-weight: 400 }
 #add { width: 48px; height: 48px; border-radius: 50%; background: var(--panel); font-size: 22px }
 .pill { min-width: 48px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--panel); white-space: nowrap; flex: none }
 .pill[aria-pressed=true] { background: #fff; color: #000 }
+#effects { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.mode { min-height: 64px; padding: 10px 14px 12px; border-radius: 18px; background: var(--panel); text-align: left }
+.mode i { display: block; height: 10px; margin-top: 8px; border-radius: 5px; background: #333 }
+.mode[aria-pressed=true] { box-shadow: 0 0 0 2px #fff }
+.mode:disabled { opacity: .4 }
+.pill:disabled { opacity: .4 }
 #patterns { display: flex; gap: 8px; overflow-x: auto; margin: 0 -22px; padding: 4px 22px; scrollbar-width: none }
 #patterns::-webkit-scrollbar { display: none }
 
@@ -48,5 +54,6 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px;
 input[type=range]::-moz-range-thumb { width: 4px; height: 44px; border-radius: 0; background: #fff; border: 6px solid #000; border-width: 0 6px }
 input:disabled { opacity: .35 }
 .note { margin: 24px 0 0; color: var(--muted); font-size: 14px }
+.note.tight { margin-top: 10px }
 #other { min-height: 44px; margin-top: 12px; color: var(--muted); font-size: 14px }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

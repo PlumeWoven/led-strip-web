@@ -123,6 +123,15 @@ try {
     await tap('#effects button|Rainbow'); await last('69960502ffffffff'); await clear(); await wait(400)
     assert.equal(await log(), ''); assert.equal(await run('window.lock'), 0)
   })
+  await step('wave, flow and jump, and a mode from the favourites', async () => {
+    const shades = async () => { await clear(); await wait(1200); return run('new Set(window.sent).size') }
+    assert.equal(await run(`[...document.querySelectorAll('#effects button')].find(b => b.firstChild.data === 'My colours' || b.textContent === 'My colours').disabled`), true)
+    await tap('#effects button|Neon'); await tap('#styles button|Jump'); await wait(300); const jump = await shades()
+    await tap('#styles button|Wave'); const wave = await shades(); await shot('8-modes')
+    assert.ok(wave > jump + 2, `wave ${wave}, jump ${jump}`)
+    await tap('#effects button|Heartbeat'); assert.equal(await run(`document.querySelector('#styles button').disabled`), true)
+    await tap('#effects button|Heartbeat')
+  })
   await step("the strip's own pattern, with speed", async () => {
     await tap('#patterns button|23'); await last('699603040002')
     await run(`(() => { const b = document.getElementById('speed'); b.value = 10; b.dispatchEvent(new Event('input')) })()`); await last('699603040001')

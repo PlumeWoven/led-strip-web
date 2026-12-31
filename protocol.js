@@ -50,21 +50,45 @@ export const WHITES = [
   ['Neutral', [255, 225, 185]], ['Daylight', [255, 255, 255]],
 ]
 
-const drift = (...palette) => t => {
-  const p = mod(t / 8, palette.length), i = Math.min(palette.length - 1, Math.floor(p))
-  return [mix(palette[i], palette[(i + 1) % palette.length], p - i), 1]
+/** Ways of going through a mode's colours. The whole strip shows one colour at a time, so a wave swells in time, not along it. */
+export const STYLES = ['Wave', 'Flow', 'Jump']
+const swell = f => Math.sin(Math.PI * f) ** 2
+const through = (palette, t, style) => {
+  const p = mod(t / { Wave: 4, Flow: 5, Jump: 2 }[style], palette.length), i = Math.min(palette.length - 1, Math.floor(p)), f = p - i
+  if (style === 'Wave') return [palette[i], 0.25 + 0.75 * swell(f)]
+  return [mix(palette[i], palette[(i + 1) % palette.length], style === 'Flow' ? f : Math.max(0, (f - 0.9) / 0.1)), 1]
 }
-/** Effects played by streaming colours: (seconds, chosen colour) to [colour, brightness]. The seconds already carry the speed. */
+const beat = (f, at) => Math.max(0, 1 - Math.abs(f - at) / 0.09)
+
+/** colours: gone through in the chosen style, or only a preview when the mode has its own at(). own: uses the chosen colour. */
 export const EFFECTS = {
-  Breathe: (t, base) => [base, 0.15 + 0.85 * (0.5 - 0.5 * Math.sin(2 * Math.PI * t / 6 + Math.PI / 2))],
-  Candle: t => {
+  Rainbow: { colours: [[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255]] },
+  Ocean: { colours: [[0, 40, 255], [0, 160, 200], [0, 255, 140], [0, 90, 255]] },
+  Sunset: { colours: [[255, 60, 0], [255, 120, 20], [255, 20, 60], [160, 0, 120]] },
+  Aurora: { colours: [[0, 255, 90], [0, 200, 180], [90, 40, 255], [200, 0, 180]] },
+  Neon: { colours: [[255, 0, 140], [0, 220, 255], [140, 0, 255]] },
+  Lava: { colours: [[255, 0, 0], [255, 70, 0], [180, 0, 0], [255, 120, 0]] },
+  Forest: { colours: [[20, 255, 0], [120, 200, 0], [0, 200, 60], [200, 160, 0]] },
+  Christmas: { colours: [[255, 0, 0], [0, 255, 0], [255, 150, 60]] },
+  Party: { colours: [[255, 0, 0], [0, 0, 255], [255, 200, 0], [255, 0, 200], [0, 255, 60], [0, 220, 255]] },
+  'My colours': { colours: null },
+  Breathe: { own: true, at: (t, base) => [base, 0.15 + 0.85 * (0.5 - 0.5 * Math.sin(2 * Math.PI * t / 6 + Math.PI / 2))] },
+  Heartbeat: { own: true, at: (t, base) => { const f = mod(t / 4, 1); return [base, 0.25 + 0.75 * Math.max(beat(f, 0.12), 0.8 * beat(f, 0.34))] } },
+  Candle: { colours: [[255, 85, 10], [255, 130, 35]], at: t => {
     const f = clamp(0.5 + 0.25 * Math.sin(t * 5.1) + 0.15 * Math.sin(t * 11.7 + 1) + 0.1 * Math.sin(t * 23.3 + 2))
     return [mix([255, 85, 10], [255, 130, 35], f), 0.6 + 0.4 * f]
-  },
-  Rainbow: t => [hsv(mod(t * 9, 360), 1), 1],
-  Sunset: drift([255, 60, 0], [255, 120, 20], [255, 20, 60], [160, 0, 120]),
-  Ocean: drift([0, 40, 255], [0, 160, 200], [0, 255, 140], [0, 90, 255]),
-  Forest: drift([20, 255, 0], [120, 200, 0], [0, 200, 60], [200, 160, 0]),
+  } },
+  Storm: { colours: [[10, 30, 160], [220, 230, 255], [10, 30, 160]], at: t => {
+    const s = mod(t, 7)
+    if ((s >= 3 && s < 3.2) || (s >= 3.7 && s < 4)) return [[220, 230, 255], 1]
+    return [[10, 30, 160], 0.4 + 0.15 * Math.sin(t * 0.9)]
+  } },
+}
+/** Colour and brightness of a mode at t seconds; t already carries the speed. */
+export function play(name, t, base, style, favourites) {
+  const e = EFFECTS[name]
+  if (e.at) return e.at(t, base)
+  return through(e.colours ?? (favourites.length ? favourites : [base]), t, style)
 }
 
 /** Speed 1-10 on the slider, 5 being normal. */

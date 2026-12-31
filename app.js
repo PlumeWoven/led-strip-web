@@ -1,4 +1,4 @@
-import { EFFECTS, PATTERNS, WHITES, hsv, place, same } from './protocol.js'
+import { EFFECTS, PATTERNS, STYLES, WHITES, hsv, place, same } from './protocol.js'
 import { Strip } from './strip.js'
 
 const $ = id => document.getElementById(id)
@@ -22,7 +22,12 @@ const whites = WHITES.map(([name, c]) => {
   dot.className = 'swatch'; dot.style.background = css(c); b.prepend(dot)
   return [b, c]
 })
-const effects = Object.keys(EFFECTS).map(name => [make($('effects'), 'pill', name, () => strip.effect(strip.light.effect === name ? null : name)), name])
+const effects = Object.keys(EFFECTS).map(name => {
+  const b = make($('effects'), 'mode', name, () => strip.effect(strip.light.effect === name ? null : name)), bar = document.createElement('i')
+  b.append(bar)
+  return [b, name, bar]
+})
+const styles = STYLES.map(name => [make($('styles'), 'pill', name, () => strip.style(name)), name])
 const patterns = Array.from({ length: PATTERNS }, (_, i) => {
   const b = make($('patterns'), 'pill', i + 1, () => strip.pattern(strip.light.pattern === i ? null : i))
   b.ariaLabel = `Pattern ${i + 1}`
@@ -107,9 +112,14 @@ function show() {
   favourites()
   for (const b of $('favourites').querySelectorAll('.swatch')) press(b, same(b.color, l.color))
   $('hold').hidden = !strip.favourites.length
-  for (const [b, name] of effects) press(b, l.effect === name)
+  for (const [b, name, bar] of effects) {
+    press(b, l.effect === name)
+    const colours = EFFECTS[name].own ? [[0, 0, 0], l.color, [0, 0, 0]] : EFFECTS[name].colours ?? strip.favourites
+    bar.style.background = colours.length > 1 ? `linear-gradient(90deg, ${colours.map(css)})` : ''
+    if (name === 'My colours') b.disabled = colours.length < 2 && l.effect !== name
+  }
+  for (const [b, name] of styles) { press(b, l.style === name); b.disabled = !!EFFECTS[l.effect]?.at }
   patterns.forEach((b, i) => press(b, l.pattern === i))
-  $('pace').hidden = !l.effect && l.pattern === null
   range($('speed'), l.speed); $('fast').textContent = l.speed
   cancel.hidden = !l.sleepEndsAt
   $('left').textContent = l.sleepEndsAt ? `Off in ${Math.max(1, Math.ceil((l.sleepEndsAt - Date.now()) / 60_000))} min` : ''
