@@ -1,4 +1,4 @@
-import * as P from './protocol.js?v=3' // the number makes browsers fetch new copies: raise it everywhere at each release
+import * as P from './protocol.js?v=4' // the number makes browsers fetch new copies: raise it everywhere at each release
 
 const IDLE_MS = 600_000 // the strip goes deaf on very old connections
 const FRAME_MS = 100
@@ -27,14 +27,15 @@ export class Strip {
   onshine = () => {} // called with [r, g, b] each time the strip is given a colour, null when it plays its own pattern
   #device = null; #port = null; #opening = null
   #want = null; #pumping = false; #sent = null
+  #hurry = () => {} // cuts short the pause after a frame
   #player = 0; #sleeper = 0; #idle = 0; #dim = 1
 
   constructor() {
     if (!P.STYLES.includes(this.light.style)) this.light.style = P.STYLES[0]
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.#rest(); else { this.connect(); this.#stayAwake() }
+      if (document.hidden) { this.#handOver(); this.#rest() } else { this.connect(); this.#stayAwake(); if (this.light.on && this.light.effect) this.#show() }
     })
-    addEventListener('pagehide', () => { if (!this.busy) this.#close() })
+    addEventListener('pagehide', () => { if (this.busy) this.#handOver(); else this.#close() })
   }
 
   /** Whether the page itself has to keep going: a streamed effect or the timer. */
@@ -136,6 +137,20 @@ export class Strip {
   /** Out of sight with nothing playing: let go, so other apps can use the strip. */
   #rest() { if (document.hidden && !this.busy && !this.#pumping) this.#close() }
 
+  /**
+   * iOS freezes the page moments after it's left, so a mode is passed to the strip's own closest pattern, which runs
+   * with nothing connected. Not with the timer on: a pattern can't be dimmed, and nothing would ever switch it off.
+   */
+  #handOver() {
+    const l = this.light
+    if (!this.#player || l.sleepEndsAt) return
+    this.#stop()
+    const i = P.alone(l.effect, l.color, l.style, this.favourites)
+    if (i === null) this.#order('solid', P.dimmed(P.EFFECTS[l.effect].colours[0], l.brightness))
+    else this.#order('pattern', i, l.speed)
+    this.#hurry()
+  }
+
   async #write(bytes) {
     const port = this.#port
     if (!port) throw new Error('Not connected')
@@ -170,11 +185,13 @@ export class Strip {
           await this.#write(P.color(P.BLACK)); await wait(60); await this.#write(P.off())
         } else {
           if (asleep) { await this.#write(P.on(kind === 'solid' ? args[0] : this.light.color)); await wait(80) }
-          await this.#write(kind === 'solid' ? P.color(args[0]) : P.pattern(...args))
+          const bytes = kind === 'solid' ? P.color(args[0]) : P.pattern(...args)
+          await this.#write(bytes)
+          if (document.hidden && !this.#player) { await wait(60); await this.#write(bytes) } // the last word: worth saying twice
         }
         this.#sent = key
         this.onshine(kind === 'solid' ? args[0] : kind === 'off' ? P.BLACK : null)
-        await wait(FRAME_MS)
+        await Promise.race([wait(FRAME_MS), new Promise(r => { this.#hurry = r })])
         return
       } catch (e) {
         console.warn('write', e)

@@ -1,5 +1,5 @@
-import { EFFECTS, PATTERNS, STYLES, WHITES, hsv, place, same } from './protocol.js?v=3'
-import { Strip } from './strip.js?v=3'
+import { EFFECTS, PATTERNS, STYLES, WHITES, hsv, place, same } from './protocol.js?v=4'
+import { Strip } from './strip.js?v=4'
 
 const $ = id => document.getElementById(id)
 const strip = new Strip()

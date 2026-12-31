@@ -92,5 +92,20 @@ export function play(name, t, base, style, favourites) {
   return through(e.colours ?? (favourites.length ? favourites : [base]), t, style)
 }
 
+/**
+ * What the strip can keep doing by itself, with nothing connected, that comes closest to a mode: one of its own
+ * patterns, or null to hold a steady colour. Set 03 as other BJ_LED projects name it: 1-7 fades in red, green, blue,
+ * yellow, cyan, magenta, white; 8 red-green, 9 red-blue, 10 green-blue; 11 rainbow; 20 jumps.
+ */
+const ALONE = { Rainbow: 11, Ocean: 10, Sunset: 8, Aurora: 10, Neon: 9, Lava: 1, Forest: 2, 'Fire and ice': 9, Candy: 6, Christmas: 8, Party: 20, Candle: null, Storm: 3 }
+const FADES = [[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [0, 255, 255], [255, 0, 255], [255, 255, 255]]
+export function alone(name, base, style, favourites) {
+  if (name === 'Rainbow' && style === 'Jump') return 20
+  if (name in ALONE) return ALONE[name]
+  const c = name === 'My colours' && favourites.length ? favourites[0] : base, top = Math.max(...c) || 1
+  const far = FADES.map(f => Math.hypot(...f.map((v, i) => v - c[i] * 255 / top)))
+  return 1 + far.indexOf(Math.min(...far))
+}
+
 /** Speed 1-10 on the slider, 5 being normal. */
 export const pace = speed => 2 ** ((speed - 5) / 2)

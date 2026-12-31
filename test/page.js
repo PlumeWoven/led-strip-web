@@ -98,12 +98,12 @@ try {
   })
   await step('dragging the wheel is paced and ends on the newest colour', async () => {
     await clear(); await run('window.rushed = false')
-    const from = await at('#wheel', .5, .5); await touch('touchStart', from)
+    const from = await at('#wheel', .5, .5), began = Date.now(); await touch('touchStart', from)
     for (let i = 0; i <= 30; i++) { await touch('touchMove', [from[0] - i * 5, from[1]]); await wait(12) }
-    await touch('touchEnd'); await wait(350)
+    await touch('touchEnd'); await wait(350); const most = (Date.now() - began) / 100 + 1 // one frame per 100 ms, however slow the drag was
     const n = await run('window.sent.length'), rgb = await run(`getComputedStyle(document.getElementById('dot')).backgroundColor`)
     const want = rgb.match(/\d+/g).map(v => Math.round(v * .64).toString(16).padStart(2, '0')).join('')
-    assert.ok(n > 2 && n < 14, `${n} frames`); assert.ok((await run('window.sent.at(-1)')).startsWith('69960502' + want), `${rgb} ${await log()}`)
+    assert.ok(n > 2 && n <= most, `${n} frames, at most ${most}`); assert.ok((await run('window.sent.at(-1)')).startsWith('69960502' + want), `${rgb} ${await log()}`)
     assert.equal(await run('window.rushed'), false)
   })
   await step('white and brightness', async () => {
@@ -173,6 +173,15 @@ try {
     const hide = v => run(`Object.defineProperty(document, 'hidden', { configurable: true, value: ${v} }); document.dispatchEvent(new Event('visibilitychange'))`)
     await hide(true); await state('Connects at your next change'); await hide(false); await state('Connected')
     await tap('#effects button|Candle'); await wait(300); await hide(true); await wait(300); assert.ok(await run('window.strip.gatt.connected')); await hide(false); await tap('#effects button|Candle')
+  })
+  await step('leaving hands a mode to the strip, and coming back takes it up again', async () => {
+    const hide = v => run(`Object.defineProperty(document, 'hidden', { configurable: true, value: ${v} }); document.dispatchEvent(new Event('visibilitychange'))`)
+    await run(`(() => { const b = document.getElementById('speed'); b.value = 5; b.dispatchEvent(new Event('input')) })()`)
+    await tap('#effects button|Ocean'); await wait(400); await clear(); await hide(true); await wait(500)
+    assert.match(await log(), /^(69960502\w+ )?699603030a06 699603030a06$/)
+    await clear(); await hide(false); await until('colours again', 'window.sent.filter(f => f.startsWith("69960502")).length > 3')
+    await tap('#timer button|10 min'); await clear(); await hide(true); await wait(400); assert.ok(!(await log()).includes('69960303'), await log())
+    await hide(false); await tap('#timer button|Cancel'); await tap('#effects button|Ocean'); await wait(300)
   })
   await step('after a reload it reconnects by itself with everything remembered', async () => {
     await wait(300); await open(); await state('Connected'); assert.equal(await log(), '')

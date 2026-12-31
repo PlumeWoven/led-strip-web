@@ -24,6 +24,13 @@ test('dimming', () => {
   assert.deepEqual(P.dimmed([255, 128, 0], 1), [255, 128, 0])
   assert.deepEqual(P.dimmed([255, 128, 0], 0.02), [1, 1, 0])
 })
+test('every mode has something the strip can do alone', () => {
+  for (const name of Object.keys(P.EFFECTS)) for (const style of P.STYLES) for (const favourites of [[], [[1, 2, 3]]]) {
+    const i = P.alone(name, [255, 150, 60], style, favourites)
+    assert.ok(i === null ? P.EFFECTS[name].colours : i >= 0 && i < 22, `${name} ${i}`)
+  }
+  assert.deepEqual([[200, 0, 0], [0, 0, 90], [255, 255, 255], [255, 150, 60]].map(c => P.alone('Breathe', c, 'Flow', [])), [1, 3, 7, 4])
+})
 test('effects stay in range', () => {
   for (const name of Object.keys(P.EFFECTS)) for (const style of P.STYLES) for (const favourites of [[], [[1, 2, 3], [255, 0, 9]]]) for (let i = 0; i <= 4000; i++) {
     const [c, level] = P.play(name, i * 0.13, [255, 150, 60], style, favourites)

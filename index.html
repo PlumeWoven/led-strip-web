@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="dark">
 <title>LED Strip</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5'/%3E%3Cpath fill='%23fff' d='M4 10h16v4H4zM7 5h1v3H7zM11.500 5h1v3h-1zM16 5h1v3h-1zM7 16h1v3H7zM11.500 16h1v3h-1zM16 16h1v3h-1z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="intro" hidden>
@@ -40,7 +40,7 @@
     <div id="styles"></div>
     <div id="effects"></div>
     <p class="note" id="few">Save two or more favourites under Colour to use My colours.</p>
-    <p class="note">Modes play only while this page is open and on screen.</p>
+    <p class="note">When you leave this page, the strip carries on by itself with its closest built-in pattern, at full brightness. Your mode comes back when you return.</p>
   </section>
   <section data-pane="colour">
     <div id="wheel" role="slider" tabindex="0" aria-label="Colour wheel" aria-valuemin="0" aria-valuemax="359"><i id="dot"></i></div>
@@ -55,11 +55,11 @@
   </section>
   <h2>Fade out and turn off<span id="left"></span></h2>
   <div id="timer" class="wrap"></div>
-  <p class="note">The timer needs this page to stay open too.</p>
+  <p class="note">The timer needs this page to stay open. While it's on, modes stop when you leave.</p>
   <button id="other">Use a different strip</button>
-  <p class="note">Version 3</p>
+  <p class="note">Version 4</p>
 </main>
 <noscript>This page needs JavaScript.</noscript>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
